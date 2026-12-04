@@ -780,22 +780,26 @@ async function sendClaimToDept() {
         pdfPath: generated.claimRecord.pdf_path
       }
     });
-    if (error) throw error;
-    if (!data?.success) throw new Error(data?.error || 'Claim Department email was not sent.');
+    if (error || !data?.success) {
+      let message = data?.error;
+      if (!message) {
+        try { message = (await error?.context?.json())?.error; } catch (_) { /* no JSON body */ }
+      }
+      throw new Error(message || error?.message || 'Claim Department email was not sent.');
+    }
 
-    const { data: updated, error: updateError } = await supabaseClient
+    // The Edge Function marks the claim SENT_TO_CLAIM_DEPT; re-read it to stay in step.
+    const { data: refreshed } = await supabaseClient
       .from('claim_records')
-      .update({ status: 'SENT_TO_CLAIM_DEPT', updated_at: new Date().toISOString() })
-      .eq('id', generated.claimRecord.id)
       .select('*')
+      .eq('id', generated.claimRecord.id)
       .single();
-    if (updateError) throw updateError;
-    generated.claimRecord = updated;
+    generated.claimRecord = refreshed || { ...generated.claimRecord, status: 'SENT_TO_CLAIM_DEPT' };
     btn.textContent = 'Resend to Claim Dept';
     alert('Claim PDF sent to Claim Department successfully.');
   } catch (err) {
     console.error(err);
-    alert('Unable to send the claim PDF yet. The Send to Claim Dept button is ready, but the send-claim-email Edge Function must be configured first.');
+    alert(`Unable to send the claim PDF: ${err.message}\n\nThe claim is saved as READY TO SEND. You can send it later from the Claim Dashboard.`);
     btn.textContent = original;
   } finally {
     btn.disabled = false;
