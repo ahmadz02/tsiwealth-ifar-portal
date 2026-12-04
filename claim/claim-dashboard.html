@@ -304,12 +304,12 @@ function renderStats() {
 
 function statusBadge(status) {
   const s = String(status || 'SUBMITTED').toUpperCase();
-  if (s === 'SENT_TO_CLAIM_DEPT') return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200"><i class="fa-solid fa-circle-check text-[10px]"></i>${escapeHtml(s)}</span>`;
-  if (s === 'READY') return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200"><i class="fa-solid fa-paper-plane text-[10px]"></i>READY TO SEND</span>`;
-  if (s === 'DRAFT') {
-    return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200"><i class="fa-solid fa-pen text-[10px]"></i>DRAFT</span>`;
-  }
-  return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200"><i class="fa-solid fa-clock text-[10px]"></i>${escapeHtml(s)}</span>`;
+  const label = s === 'READY' ? 'READY TO SEND' : s;
+  const color = s === 'SENT_TO_CLAIM_DEPT' ? 'text-emerald-700'
+    : s === 'READY' ? 'text-blue-700'
+    : s === 'DRAFT' ? 'text-slate-600'
+    : 'text-amber-700';
+  return `<span class="text-xs font-semibold whitespace-nowrap ${color}">${escapeHtml(label)}</span>`;
 }
 
 function renderTable() {
